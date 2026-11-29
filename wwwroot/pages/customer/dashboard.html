@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Dashboard | QueueLess</title>
+
+    <!-- Font chữ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS dùng chung -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+
+    <!-- CSS riêng Customer -->
+    <link rel="stylesheet" href="../../css/customer.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <span class="brand-icon">Q</span>
+                <span>QueueLess</span>
+            </div>
+
+            <p class="sidebar-label">CUSTOMER MENU</p>
+
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active">
+                    <span class="nav-icon">⌂</span>
+                    <span>Tổng quan</span>
+                </a>
+
+                <a href="#services" class="nav-item">
+                    <span class="nav-icon">✂</span>
+                    <span>Dịch vụ</span>
+                </a>
+
+                <a href="#booking" class="nav-item">
+                    <span class="nav-icon">＋</span>
+                    <span>Đặt lịch</span>
+                </a>
+
+                <a href="#appointments" class="nav-item">
+                    <span class="nav-icon">▤</span>
+                    <span>Lịch hẹn của tôi</span>
+                </a>
+            </nav>
+
+            <!-- Thông tin tài khoản -->
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+
+                    <div class="user-info">
+                        <strong id="adminName">Customer</strong>
+                        <span>Khách hàng</span>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="logout-button"
+                        id="logoutButton">
+                    <span>↪</span>
+                    Đăng xuất
+                </button>
+
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="header-label">CUSTOMER PORTAL</span>
+                    <h1>Tổng quan</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-avatar" id="customerHeaderAvatar">C</div>
+
+                    <div>
+                        <strong id="headerAdminName">Customer</strong>
+                        <span>Khách hàng</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- CONTENT -->
+            <div class="dashboard-content customer-content">
+
+                <!-- WELCOME -->
+                <section class="welcome-section" id="overview">
+
+                    <div>
+                        <h2>
+                            Xin chào,
+                            <span id="welcomeAdminName">bạn</span>!
+                        </h2>
+
+                        <p>
+                            Đặt lịch dịch vụ dễ dàng và quản lý lịch hẹn
+                            của bạn tại QueueLess.
+                        </p>
+                    </div>
+
+                    <div class="welcome-icon">✂</div>
+
+                </section>
+
+                <!-- STATISTICS -->
+                <section>
+
+                    <div class="section-heading">
+                        <h2>Tổng quan lịch hẹn</h2>
+                        <span>Thống kê tài khoản của bạn</span>
+                    </div>
+
+                    <div class="stats-grid customer-stats-grid">
+
+                        <div class="stat-card">
+                            <div class="stat-icon appointment-icon">▤</div>
+                            <p>Tổng lịch hẹn</p>
+                            <div class="stat-value" id="totalAppointments">0</div>
+                            <span>Tất cả lịch hẹn</span>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon pending-icon">◷</div>
+                            <p>Chờ xác nhận</p>
+                            <div class="stat-value" id="pendingAppointments">0</div>
+                            <span>Đang chờ xử lý</span>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon service-icon">✓</div>
+                            <p>Đã xác nhận</p>
+                            <div class="stat-value" id="confirmedAppointments">0</div>
+                            <span>Lịch đã được xác nhận</span>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon staff-icon">★</div>
+                            <p>Đã hoàn thành</p>
+                            <div class="stat-value" id="completedAppointments">0</div>
+                            <span>Dịch vụ đã sử dụng</span>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SERVICES -->
+                <section id="services">
+
+                    <div class="section-heading">
+                        <h2>Dịch vụ của QueueLess</h2>
+                        <span>Các dịch vụ đang hoạt động</span>
+                    </div>
+
+                    <div class="customer-service-grid" id="serviceList">
+
+                        <div class="customer-empty">
+                            Đang tải danh sách dịch vụ...
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- BOOKING -->
+                <section id="booking">
+
+                    <div class="section-heading">
+                        <h2>Đặt lịch hẹn</h2>
+                        <span>Chọn dịch vụ và khung giờ phù hợp</span>
+                    </div>
+
+                    <div class="customer-panel">
+
+                        <form id="bookingForm">
+
+                            <div class="booking-form-grid">
+
+                                <!-- Chọn dịch vụ -->
+                                <div class="form-group">
+                                    <label for="serviceSelect">
+                                        Dịch vụ
+                                    </label>
+
+                                    <select id="serviceSelect" required>
+                                        <option value="">
+                                            -- Chọn dịch vụ --
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Chọn ngày -->
+                                <div class="form-group">
+                                    <label for="bookingDate">
+                                        Ngày đặt lịch
+                                    </label>
+
+                                    <input type="date"
+                                           id="bookingDate"
+                                           required>
+                                </div>
+
+                            </div>
+
+                            <!-- Tìm khung giờ -->
+                            <div class="booking-slot-section">
+
+                                <button type="button"
+                                        class="customer-primary-button"
+                                        id="findSlotsButton">
+                                    Tìm khung giờ trống
+                                </button>
+
+                                <p class="form-hint">
+                                    Khung giờ được cập nhật theo lịch làm việc
+                                    của nhân viên.
+                                </p>
+
+                            </div>
+
+                            <!-- Khung giờ -->
+                            <div class="form-group">
+                                <label for="slotSelect">
+                                    Nhân viên và khung giờ
+                                </label>
+
+                                <select id="slotSelect" required disabled>
+                                    <option value="">
+                                        -- Hãy tìm khung giờ trước --
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Ghi chú -->
+                            <div class="form-group">
+                                <label for="bookingNotes">
+                                    Ghi chú (không bắt buộc)
+                                </label>
+
+                                <textarea id="bookingNotes"
+                                          rows="3"
+                                          maxlength="500"
+                                          placeholder="Nhập ghi chú cho lịch hẹn..."></textarea>
+
+                                <span class="form-hint">
+                                    Tối đa 500 ký tự.
+                                </span>
+                            </div>
+
+                            <!-- Thông báo -->
+                            <div id="bookingMessage"
+                                 class="customer-message"
+                                 hidden>
+                            </div>
+
+                            <!-- Submit -->
+                            <button type="submit"
+                                    class="customer-primary-button"
+                                    id="submitBookingButton"
+                                    disabled>
+                                Xác nhận đặt lịch
+                            </button>
+
+                        </form>
+
+                    </div>
+                </section>
+
+                <!-- APPOINTMENTS -->
+                <section id="appointments">
+
+                    <div class="section-heading">
+                        <h2>Lịch hẹn của tôi</h2>
+
+                        <button type="button"
+                                class="customer-secondary-button"
+                                id="refreshAppointmentsButton">
+                            ↻ Làm mới
+                        </button>
+                    </div>
+
+                    <div id="appointmentMessage"
+                         class="customer-message"
+                         hidden>
+                    </div>
+
+                    <div class="customer-panel">
+
+                        <div class="appointment-table-wrapper">
+
+                            <table class="customer-appointment-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Mã lịch</th>
+                                        <th>Dịch vụ</th>
+                                        <th>Nhân viên</th>
+                                        <th>Thời gian</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="customerAppointmentList">
+
+                                    <tr>
+                                        <td colspan="6" class="customer-empty">
+                                            Đang tải lịch hẹn...
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div class="customer-table-footer">
+                            <span id="appointmentCount">
+                                0 lịch hẹn
+                            </span>
+                        </div>
+
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 QueueLess. Appointment Booking System.
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- JavaScript dùng chung -->
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+
+    <!-- JavaScript riêng Customer -->
+    <script src="../../js/customer.js"></script>
+
+</body>
+</html>

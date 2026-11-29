@@ -1,5 +1,28 @@
+
+# Build output
 bin/
 obj/
+
+# Visual Studio
 .vs/
+*.user
+*.suo
+
+# VS Code local settings
 .vscode/
+
+# Environment-specific configuration
 appsettings.Development.json
+appsettings.*.json
+
+# Local secrets
+secrets.json
+*.pfx
+*.key
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

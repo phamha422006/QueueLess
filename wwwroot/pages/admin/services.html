@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý dịch vụ | QueueLess</title>
+
+    <!-- Font chữ dùng chung với Admin Dashboard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS dùng chung và CSS riêng của trang -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="../../css/services.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <a href="dashboard.html" class="sidebar-brand">
+                <span class="brand-icon">Q</span>
+                <span>QueueLess</span>
+            </a>
+
+            <div class="sidebar-label">MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>Tổng quan</span>
+                </a>
+
+                <a href="appointments.html" class="nav-item">
+                    <span class="nav-icon">▣</span>
+                    <span>Quản lý lịch hẹn</span>
+                </a>
+
+                <a href="services.html" class="nav-item active">
+                    <span class="nav-icon">◈</span>
+                    <span>Quản lý dịch vụ</span>
+                </a>
+
+                <!-- Các trang này sẽ được xây dựng ở bước tiếp theo -->
+                <a href="staff.html" class="nav-item">
+                    <span class="nav-icon">♙</span>
+                    <span>Quản lý nhân viên</span>
+                </a>
+
+                <a href="schedules.html" class="nav-item">
+                    <span class="nav-icon">◷</span>
+                    <span>Lịch làm việc</span>
+                </a>
+
+            </nav>
+
+            <!-- THÔNG TIN ADMIN -->
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar">A</div>
+
+                    <div class="user-info">
+                        <strong id="adminName">Administrator</strong>
+                        <span>Quản trị viên</span>
+                    </div>
+                </div>
+
+                <button type="button" id="logoutButton" class="logout-button">
+                    <span>↪</span>
+                    Đăng xuất
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="header-label">ADMINISTRATION</span>
+                    <h1>Quản lý dịch vụ</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-avatar">A</div>
+
+                    <div>
+                        <strong id="headerAdminName">Administrator</strong>
+                        <span>Admin</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- CONTENT -->
+            <section class="dashboard-content services-content">
+
+                <!-- GIỚI THIỆU -->
+                <div class="services-welcome">
+                    <div>
+                        <h2>Danh sách dịch vụ</h2>
+                        <p>Quản lý thông tin và thời lượng các dịch vụ của QueueLess.</p>
+                    </div>
+
+                    <button type="button" id="addServiceButton" class="primary-button">
+                        <span>＋</span>
+                        Thêm dịch vụ
+                    </button>
+                </div>
+
+                <!-- THÔNG BÁO -->
+                <div id="notification" class="notification" role="alert" aria-live="polite"></div>
+
+                <!-- THỐNG KÊ -->
+                <div class="service-summary">
+
+                    <article class="service-summary-card">
+                        <div class="summary-icon">◈</div>
+                        <div>
+                            <span>Dịch vụ đang hoạt động</span>
+                            <strong id="serviceCount">0</strong>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- DANH SÁCH -->
+                <div class="services-panel">
+
+                    <div class="services-panel-header">
+                        <div>
+                            <h3>Các dịch vụ hiện có</h3>
+                            <p>Danh sách dịch vụ đang được cung cấp.</p>
+                        </div>
+
+                        <button type="button" id="refreshServicesButton" class="secondary-button">
+                            ↻ Làm mới
+                        </button>
+                    </div>
+
+                    <div id="loadingMessage" class="loading-message">
+                        Đang tải danh sách dịch vụ...
+                    </div>
+
+                    <div id="emptyMessage" class="empty-message" hidden>
+                        <div class="empty-icon">◈</div>
+                        <h3>Chưa có dịch vụ nào</h3>
+                        <p>Hãy thêm dịch vụ mới để bắt đầu quản lý.</p>
+                    </div>
+
+                    <div class="table-wrapper" id="servicesTableWrapper" hidden>
+
+                        <table class="services-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên dịch vụ</th>
+                                    <th>Mô tả</th>
+                                    <th>Thời lượng</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="servicesTableBody">
+                                <!-- JavaScript render dữ liệu tại đây -->
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 QueueLess. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- MODAL THÊM / CHỈNH SỬA -->
+    <div id="serviceModal" class="modal-overlay" hidden>
+
+        <div class="service-modal">
+
+            <div class="modal-header">
+                <div>
+                    <span class="header-label">SERVICE MANAGEMENT</span>
+                    <h2 id="modalTitle">Thêm dịch vụ mới</h2>
+                </div>
+
+                <button type="button" id="closeModalButton" class="close-modal-button" aria-label="Đóng">
+                    ×
+                </button>
+            </div>
+
+            <form id="serviceForm">
+
+                <!-- ID dùng để xác định chế độ chỉnh sửa -->
+                <input type="hidden" id="serviceId">
+
+                <div class="form-group">
+                    <label for="serviceName">Tên dịch vụ <span>*</span></label>
+
+                    <input
+                        type="text"
+                        id="serviceName"
+                        maxlength="150"
+                        placeholder="Ví dụ: Haircut Basic"
+                        required
+                    >
+
+                    <small>Tối đa 150 ký tự.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="serviceDescription">Mô tả</label>
+
+                    <textarea
+                        id="serviceDescription"
+                        rows="4"
+                        maxlength="500"
+                        placeholder="Nhập mô tả dịch vụ..."
+                    ></textarea>
+
+                    <small>Tối đa 500 ký tự.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="serviceDuration">Thời lượng (phút) <span>*</span></label>
+
+                    <input
+                        type="number"
+                        id="serviceDuration"
+                        min="1"
+                        max="1440"
+                        step="1"
+                        placeholder="Ví dụ: 30"
+                        required
+                    >
+
+                    <small>Thời lượng từ 1 đến 1440 phút.</small>
+                </div>
+
+                <div class="modal-actions">
+
+                    <button type="button" id="cancelModalButton" class="secondary-button">
+                        Hủy
+                    </button>
+
+                    <button type="submit" id="saveServiceButton" class="primary-button">
+                        Lưu dịch vụ
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/services.js"></script>
+
+</body>
+</html>

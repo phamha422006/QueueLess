@@ -1,0 +1,397 @@
+
+/* =========================================
+   QUEUELESS - AUTHENTICATION STYLES
+   Giao diện đăng nhập và đăng ký
+========================================= */
+
+/* Khung chính chia thành hai cột */
+.auth-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    background: var(--surface);
+}
+
+/* =========================================
+   LEFT SIDE - BRAND BANNER
+========================================= */
+
+.auth-banner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 48px 9%;
+    overflow: hidden;
+
+    color: white;
+    background: linear-gradient(145deg, #123f36, #176b5b);
+}
+
+/* Họa tiết trang trí */
+.auth-banner::before {
+    content: "";
+    position: absolute;
+
+    width: 420px;
+    height: 420px;
+
+    right: -150px;
+    bottom: -120px;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+}
+
+.auth-banner::after {
+    content: "";
+    position: absolute;
+
+    width: 300px;
+    height: 300px;
+
+    right: -90px;
+    bottom: -60px;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+}
+
+/* Logo QueueLess */
+.brand {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 12px;
+
+    color: var(--primary-dark);
+    background: white;
+
+    font-size: 23px;
+    font-weight: 800;
+}
+
+/* Nội dung giới thiệu */
+.banner-content {
+    position: relative;
+    z-index: 1;
+
+    max-width: 520px;
+    margin: auto 0;
+    padding: 65px 0;
+}
+
+.banner-tag {
+    display: inline-block;
+
+    margin-bottom: 24px;
+    padding: 8px 13px;
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 30px;
+
+    color: #b9e7d9;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.banner-content h1 {
+    margin-bottom: 25px;
+
+    font-size: clamp(38px, 4.2vw, 58px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -2px;
+}
+
+.banner-content h1 span {
+    color: #91d8c1;
+}
+
+.banner-content p {
+    max-width: 420px;
+
+    color: #d0e4dd;
+
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+/* Chân trang */
+.banner-footer {
+    position: relative;
+    z-index: 1;
+
+    color: #b9d3ca;
+    font-size: 12px;
+}
+
+/* =========================================
+   RIGHT SIDE - LOGIN FORM
+========================================= */
+
+.auth-form-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 50px 30px;
+    background: var(--surface);
+}
+
+.auth-form-wrapper {
+    width: 100%;
+    max-width: 420px;
+}
+
+/* Logo chỉ xuất hiện trên mobile */
+.mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 45px;
+
+    font-size: 21px;
+    font-weight: 800;
+}
+
+/* Tiêu đề form */
+.form-heading {
+    margin-bottom: 35px;
+}
+
+.welcome-text {
+    color: var(--primary);
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.form-heading h2 {
+    margin-top: 10px;
+
+    color: var(--text-primary);
+
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.form-heading p {
+    margin-top: 8px;
+
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* =========================================
+   FORM INPUTS
+========================================= */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 9px;
+
+    color: var(--text-primary);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-group input {
+    width: 100%;
+    height: 52px;
+
+    padding: 0 16px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    outline: none;
+
+    color: var(--text-primary);
+    background: #fcfdfd;
+
+    font-size: 14px;
+
+    transition: 0.2s ease;
+}
+
+.form-group input::placeholder {
+    color: #aab5b1;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+
+    background: white;
+
+    box-shadow: 0 0 0 4px rgba(23, 107, 91, 0.08);
+}
+
+/* =========================================
+   ERROR / SUCCESS MESSAGE
+========================================= */
+
+.form-message {
+    display: none;
+
+    margin-bottom: 18px;
+    padding: 12px 14px;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+}
+
+.form-message.error {
+    display: block;
+
+    color: #b42318;
+    background: #fef3f2;
+}
+
+.form-message.success {
+    display: block;
+
+    color: #176b5b;
+    background: #e8f5f1;
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.auth-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 100%;
+    height: 52px;
+
+    margin-top: 10px;
+
+    border-radius: var(--radius);
+
+    color: white;
+    background: var(--primary);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    transition: 0.2s ease;
+}
+
+.auth-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.auth-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+    transform: none;
+}
+
+.auth-button span {
+    font-size: 19px;
+}
+
+/* =========================================
+   REGISTER LINK
+========================================= */
+
+.auth-switch {
+    margin-top: 30px;
+
+    color: var(--text-secondary);
+
+    text-align: center;
+    font-size: 13px;
+}
+
+.auth-switch a {
+    margin-left: 4px;
+
+    color: var(--primary);
+
+    font-weight: 700;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   RESPONSIVE - TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+    .auth-container {
+        grid-template-columns: 0.85fr 1.15fr;
+    }
+
+    .auth-banner {
+        padding: 35px 8%;
+    }
+
+    .banner-content h1 {
+        font-size: 40px;
+    }
+}
+
+@media (max-width: 650px) {
+    .auth-container {
+        display: block;
+    }
+
+    .auth-banner {
+        display: none;
+    }
+
+    .auth-form-section {
+        min-height: 100vh;
+        padding: 35px 24px;
+    }
+
+    .auth-form-wrapper {
+        max-width: 440px;
+    }
+
+    .mobile-brand {
+        display: flex;
+    }
+
+    .form-heading h2 {
+        font-size: 30px;
+    }
+}

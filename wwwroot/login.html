@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Đăng nhập | QueueLess</title>
+
+    <!-- Font chữ từ Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS giao diện -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+    <main class="auth-container">
+
+        <!-- Khu vực giới thiệu thương hiệu -->
+        <section class="auth-banner">
+            <a href="index.html" class="brand">
+                <span class="brand-icon">Q</span>
+                <span>QueueLess</span>
+            </a>
+
+            <div class="banner-content">
+                <span class="banner-tag">SMART APPOINTMENT SYSTEM</span>
+
+                <h1>
+                    Your time.<br>
+                    Your schedule.<br>
+                    <span>Your choice.</span>
+                </h1>
+
+                <p>
+                    Đặt lịch trước dễ dàng, quản lý thời gian hiệu quả
+                    và tận hưởng trải nghiệm dịch vụ tốt hơn.
+                </p>
+            </div>
+
+            <div class="banner-footer">
+                © 2026 QueueLess. All rights reserved.
+            </div>
+        </section>
+
+        <!-- Khu vực form đăng nhập -->
+        <section class="auth-form-section">
+
+            <div class="auth-form-wrapper">
+
+                <div class="mobile-brand">
+                    <span class="brand-icon">Q</span>
+                    <span>QueueLess</span>
+                </div>
+
+                <div class="form-heading">
+                    <span class="welcome-text">WELCOME BACK</span>
+                    <h2>Đăng nhập</h2>
+                    <p>Chào mừng bạn quay trở lại QueueLess!</p>
+                </div>
+
+                <!-- Form đăng nhập -->
+                <form id="loginForm">
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="email">Email</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="name@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="form-group">
+                        <label for="password">Mật khẩu</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Nhập mật khẩu"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <!-- Khu vực hiển thị thông báo lỗi -->
+                    <div id="loginMessage" class="form-message" role="alert"></div>
+
+                    <!-- Nút đăng nhập -->
+                    <button type="submit" id="loginButton" class="auth-button">
+                        Đăng nhập
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <!-- Chuyển sang trang đăng ký -->
+                <div class="auth-switch">
+                    Chưa có tài khoản?
+                    <a href="register.html">Đăng ký ngay</a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- JavaScript xử lý đăng nhập -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+
+</body>
+</html>

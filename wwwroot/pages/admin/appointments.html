@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý lịch hẹn | QueueLess</title>
+
+    <!-- Font chữ dùng chung với Dashboard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS dùng chung và CSS riêng của trang -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="../../css/appointments.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <a href="dashboard.html" class="sidebar-brand">
+                <span class="brand-icon">Q</span>
+                <span>QueueLess</span>
+            </a>
+
+            <div class="sidebar-label">MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>Tổng quan</span>
+                </a>
+
+                <a href="appointments.html" class="nav-item active">
+                    <span class="nav-icon">▣</span>
+                    <span>Quản lý lịch hẹn</span>
+                </a>
+
+                <a href="dashboard.html#services" class="nav-item">
+                    <span class="nav-icon">◈</span>
+                    <span>Quản lý dịch vụ</span>
+                </a>
+
+                <a href="dashboard.html#staff" class="nav-item">
+                    <span class="nav-icon">♙</span>
+                    <span>Quản lý nhân viên</span>
+                </a>
+
+                <a href="dashboard.html#schedules" class="nav-item">
+                    <span class="nav-icon">◷</span>
+                    <span>Lịch làm việc</span>
+                </a>
+
+            </nav>
+
+            <!-- THÔNG TIN TÀI KHOẢN -->
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar">A</div>
+
+                    <div class="user-info">
+                        <strong id="adminName">Administrator</strong>
+                        <span>Quản trị viên</span>
+                    </div>
+                </div>
+
+                <button type="button" id="logoutButton" class="logout-button">
+                    <span>↪</span>
+                    Đăng xuất
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="header-label">ADMINISTRATION</span>
+                    <h1>Quản lý lịch hẹn</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-avatar">A</div>
+
+                    <div>
+                        <strong id="headerAdminName">Administrator</strong>
+                        <span>Admin</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- CONTENT -->
+            <section class="dashboard-content">
+
+                <div class="appointment-page-heading">
+                    <div>
+                        <h2>Danh sách lịch hẹn</h2>
+                        <p>Xem và quản lý các lịch hẹn trong hệ thống QueueLess.</p>
+                    </div>
+
+                    <button type="button" id="refreshButton" class="refresh-button">
+                        ↻ Làm mới
+                    </button>
+                </div>
+
+                <!-- THỐNG KÊ NHANH -->
+                <div class="appointment-summary">
+
+                    <article class="appointment-summary-card">
+                        <span>Tổng lịch hẹn</span>
+                        <strong id="summaryTotal">—</strong>
+                    </article>
+
+                    <article class="appointment-summary-card">
+                        <span>Chờ xác nhận</span>
+                        <strong id="summaryPending">—</strong>
+                    </article>
+
+                    <article class="appointment-summary-card">
+                        <span>Đã xác nhận</span>
+                        <strong id="summaryConfirmed">—</strong>
+                    </article>
+
+                    <article class="appointment-summary-card">
+                        <span>Đã hoàn thành</span>
+                        <strong id="summaryCompleted">—</strong>
+                    </article>
+
+                </div>
+
+                <!-- BỘ LỌC -->
+                <div class="appointment-toolbar">
+
+                    <div class="appointment-search">
+                        <label for="searchInput">Tìm kiếm lịch hẹn</label>
+                        <input
+                            type="search"
+                            id="searchInput"
+                            placeholder="Nhập tên khách hàng, dịch vụ hoặc mã lịch..."
+                        >
+                    </div>
+
+                    <div class="appointment-filter">
+                        <label for="statusFilter">Trạng thái</label>
+
+                        <select id="statusFilter">
+                            <option value="All">Tất cả trạng thái</option>
+                            <option value="Pending">Chờ xác nhận</option>
+                            <option value="Confirmed">Đã xác nhận</option>
+                            <option value="Rejected">Đã từ chối</option>
+                            <option value="Cancelled">Đã hủy</option>
+                            <option value="Completed">Đã hoàn thành</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- THÔNG BÁO -->
+                <div id="pageMessage" class="appointment-message" role="status"></div>
+
+                <!-- BẢNG LỊCH HẸN -->
+                <div class="appointment-table-container">
+
+                    <table class="appointment-table">
+
+                        <thead>
+                            <tr>
+                                <th>Mã lịch</th>
+                                <th>Khách hàng</th>
+                                <th>Dịch vụ</th>
+                                <th>Nhân viên</th>
+                                <th>Thời gian</th>
+                                <th>Trạng thái</th>
+                                <th>Cập nhật</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="appointmentTableBody">
+                            <tr>
+                                <td colspan="7" class="table-empty">
+                                    Đang tải danh sách lịch hẹn...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="appointment-table-footer">
+                    <span id="resultCount">Đang tải dữ liệu...</span>
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 QueueLess. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- Thứ tự script: API trước, xác thực sau, cuối cùng là trang -->
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/appointments.js"></script>
+
+</body>
+</html>

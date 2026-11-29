@@ -1,0 +1,331 @@
+
+/* ============================================
+   QUEUELESS - APPOINTMENTS PAGE
+   CSS riêng cho trang quản lý lịch hẹn
+============================================ */
+
+/* Phần tiêu đề trang */
+.appointment-page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.appointment-page-heading h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.appointment-page-heading p {
+    margin: 0;
+    color: #718096;
+    font-size: 14px;
+}
+
+/* Nút làm mới */
+.refresh-button {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 17px;
+    background: #3157d5;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.refresh-button:hover {
+    background: #2446b8;
+}
+
+.refresh-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Các thẻ thống kê */
+.appointment-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.appointment-summary-card {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(20, 35, 70, 0.04);
+}
+
+.appointment-summary-card span {
+    display: block;
+    margin-bottom: 12px;
+    color: #718096;
+    font-size: 13px;
+}
+
+.appointment-summary-card strong {
+    color: #202b45;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+/* Thanh tìm kiếm và lọc */
+.appointment-toolbar {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+}
+
+.appointment-search {
+    flex: 1;
+}
+
+.appointment-filter {
+    width: 230px;
+}
+
+.appointment-search label,
+.appointment-filter label {
+    display: block;
+    margin-bottom: 8px;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.appointment-search input,
+.appointment-filter select {
+    width: 100%;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #dce2eb;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #344054;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.appointment-search input:focus,
+.appointment-filter select:focus {
+    border-color: #3157d5;
+    box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.1);
+}
+
+/* Thông báo */
+.appointment-message {
+    display: none;
+    padding: 13px 16px;
+    margin-bottom: 16px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.appointment-message.success {
+    display: block;
+    background: #eaf8ef;
+    color: #187744;
+}
+
+.appointment-message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c0392b;
+}
+
+/* Bảng lịch hẹn */
+.appointment-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+}
+
+.appointment-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.appointment-table th {
+    padding: 16px 14px;
+    background: #f8f9fc;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.appointment-table td {
+    padding: 16px 14px;
+    border-top: 1px solid #edf0f5;
+    color: #344054;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.appointment-table tbody tr:hover {
+    background: #fbfcff;
+}
+
+.table-primary {
+    color: #25314b;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.table-secondary {
+    margin-top: 4px;
+    color: #98a2b3;
+    font-size: 11px;
+}
+
+.table-empty {
+    padding: 36px !important;
+    color: #98a2b3 !important;
+    text-align: center;
+}
+
+/* Nhãn trạng thái */
+.appointment-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff4dc;
+    color: #a66b00;
+}
+
+.status-confirmed {
+    background: #e7f0ff;
+    color: #2456b8;
+}
+
+.status-rejected {
+    background: #ffe8e8;
+    color: #c0392b;
+}
+
+.status-cancelled {
+    background: #f0f1f3;
+    color: #667085;
+}
+
+.status-completed {
+    background: #e5f7ed;
+    color: #187744;
+}
+
+/* Khu vực cập nhật trạng thái */
+.status-action {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 190px;
+}
+
+.status-select {
+    min-width: 125px;
+    max-width: 145px;
+    height: 34px;
+    padding: 0 7px;
+    border: 1px solid #dce2eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #344054;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.status-update-button {
+    height: 34px;
+    padding: 0 11px;
+    border: none;
+    border-radius: 7px;
+    background: #3157d5;
+    color: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.status-update-button:hover {
+    background: #2446b8;
+}
+
+.status-update-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.no-action {
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+/* Chân bảng */
+.appointment-table-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 4px;
+    color: #718096;
+    font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .appointment-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .appointment-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .appointment-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .appointment-filter {
+        width: 100%;
+    }
+
+    .appointment-summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .appointment-summary-card {
+        padding: 15px;
+    }
+
+    .appointment-summary-card strong {
+        font-size: 23px;
+    }
+}

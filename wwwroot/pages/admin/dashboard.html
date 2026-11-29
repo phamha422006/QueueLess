@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | QueueLess</title>
+
+    <!-- Font chữ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <a href="dashboard.html" class="sidebar-brand">
+                <span class="brand-icon">Q</span>
+                <span>QueueLess</span>
+            </a>
+
+            <div class="sidebar-label">MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="nav-item active">
+                    <span class="nav-icon">▦</span>
+                    <span>Tổng quan</span>
+                </a>
+
+                <a href="appointments.html" class="nav-item">                    <span class="nav-icon">▣</span>
+                    <span>Quản lý lịch hẹn</span>
+                </a>
+
+                <a href="services.html" class="nav-item">
+                    <span class="nav-icon">◈</span>
+                    <span>Quản lý dịch vụ</span>
+                </a>
+
+                <a href="#staff" class="nav-item">
+                    <span class="nav-icon">♙</span>
+                    <span>Quản lý nhân viên</span>
+                </a>
+
+                <a href="#schedules" class="nav-item">
+                    <span class="nav-icon">◷</span>
+                    <span>Lịch làm việc</span>
+                </a>
+
+            </nav>
+
+            <!-- Thông tin tài khoản -->
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar">A</div>
+
+                    <div class="user-info">
+                        <strong id="adminName">Administrator</strong>
+                        <span>Quản trị viên</span>
+                    </div>
+                </div>
+
+                <button type="button" id="logoutButton" class="logout-button">
+                    <span>↪</span>
+                    Đăng xuất
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- TOP BAR -->
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="header-label">ADMINISTRATION</span>
+                    <h1>Tổng quan</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-avatar">A</div>
+
+                    <div>
+                        <strong id="headerAdminName">Administrator</strong>
+                        <span>Admin</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <section class="dashboard-content">
+
+                <div class="welcome-section">
+                    <div>
+                        <h2>Xin chào, <span id="welcomeAdminName">Admin</span>!</h2>
+                        <p>Chào mừng bạn đến với hệ thống quản lý QueueLess.</p>
+                    </div>
+
+                    <div class="welcome-icon">✦</div>
+                </div>
+
+                <!-- STATISTICS -->
+                
+<div class="stats-grid">
+
+    <!-- Tổng số lịch hẹn -->
+    <article class="stat-card">
+        <div class="stat-icon appointment-icon">▣</div>
+        <p>Tổng lịch hẹn</p>
+        <h3 class="stat-value" id="totalAppointments">—</h3>
+        <span id="appointmentsDescription">Đang tải dữ liệu...</span>
+    </article>
+
+    <!-- Tổng số dịch vụ đang hoạt động -->
+    <article class="stat-card">
+        <div class="stat-icon service-icon">◈</div>
+        <p>Dịch vụ</p>
+        <h3 class="stat-value" id="totalServices">—</h3>
+        <span id="servicesDescription">Đang tải dữ liệu...</span>
+    </article>
+
+    <!-- Tổng số nhân viên -->
+    <article class="stat-card">
+        <div class="stat-icon staff-icon">♙</div>
+        <p>Nhân viên</p>
+        <h3 class="stat-value" id="totalStaff">—</h3>
+        <span id="staffDescription">Đang tải dữ liệu...</span>
+    </article>
+
+    <!-- Số lịch hẹn đang chờ xác nhận -->
+    <article class="stat-card">
+        <div class="stat-icon pending-icon">◷</div>
+        <p>Lịch hẹn chờ xác nhận</p>
+        <h3 class="stat-value" id="pendingAppointments">—</h3>
+        <span id="pendingDescription">Đang tải dữ liệu...</span>
+    </article>
+
+</div>
+
+
+                <!-- MANAGEMENT -->
+                <div class="section-heading management-heading">
+                    <h2>Quản lý hệ thống</h2>
+                    <span>Các chức năng dành cho Admin</span>
+                </div>
+
+                <div class="management-grid">
+
+                    <a href="appointments.html" class="management-card">
+                        <div class="management-icon">▣</div>
+                        <div>
+                            <h3>Quản lý lịch hẹn</h3>
+                            <p>Xem và quản lý các lịch hẹn của khách hàng.</p>
+                        </div>
+                        <span class="management-arrow">→</span>
+                    </a>
+
+                    <a href="services.html" class="management-card">
+                        <div class="management-icon">◈</div>
+                        <div>
+                            <h3>Quản lý dịch vụ</h3>
+                            <p>Thêm, chỉnh sửa và quản lý dịch vụ.</p>
+                        </div>
+                        <span class="management-arrow">→</span>
+                    </a>
+
+                    <a href="#staff" class="management-card" id="staff">
+                        <div class="management-icon">♙</div>
+                        <div>
+                            <h3>Quản lý nhân viên</h3>
+                            <p>Quản lý thông tin và trạng thái nhân viên.</p>
+                        </div>
+                        <span class="management-arrow">→</span>
+                    </a>
+
+                    <a href="#schedules" class="management-card" id="schedules">
+                        <div class="management-icon">◷</div>
+                        <div>
+                            <h3>Lịch làm việc</h3>
+                            <p>Thiết lập và quản lý lịch làm việc của nhân viên.</p>
+                        </div>
+                        <span class="management-arrow">→</span>
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 QueueLess. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="../../js/api.js"></script>
+<script src="../../js/auth.js"></script>
+<script src="../../js/dashboard.js"></script>
+
+</body>
+</html>

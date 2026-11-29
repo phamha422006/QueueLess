@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard | QueueLess</title>
+
+    <link rel="stylesheet" href="/css/staff.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">Q</span>
+                <span>QueueLess</span>
+            </div>
+
+            <div class="sidebar-label">MENU</div>
+
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-link active">
+                    <span>▦</span> Tổng quan
+                </a>
+
+                <a href="#appointments" class="nav-link">
+                    <span>▤</span> Lịch hẹn
+                </a>
+
+                <a href="#schedules" class="nav-link">
+                    <span>◷</span> Lịch làm việc
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-user">
+                    <div class="user-avatar">S</div>
+                    <div>
+                        <strong id="adminName">Staff</strong>
+                        <small>Nhân viên</small>
+                    </div>
+                </div>
+
+                <button id="logoutButton" class="logout-button">
+                    ↪ Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="topbar">
+                <div>
+                    <h2>Staff Dashboard</h2>
+                    <p>Quản lý lịch hẹn và lịch làm việc của bạn</p>
+                </div>
+
+                <div class="topbar-user">
+                    <div class="header-avatar">S</div>
+                    <span id="headerAdminName">Staff</span>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- Tổng quan -->
+                <section id="overview">
+                    <div class="welcome-section">
+                        <div>
+                            <h1>Xin chào, <span id="welcomeAdminName">Staff</span>!</h1>
+                            <p>Chúc bạn có một ngày làm việc hiệu quả.</p>
+                        </div>
+                        <div class="welcome-icon">👋</div>
+                    </div>
+
+                    <div class="section-heading">
+                        <h2>Tổng quan lịch hẹn</h2>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-icon blue">▤</span>
+                            <p>Tổng lịch hẹn</p>
+                            <h2 id="totalAppointments">0</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span class="stat-icon orange">◷</span>
+                            <p>Chờ xác nhận</p>
+                            <h2 id="pendingAppointments">0</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span class="stat-icon green">✓</span>
+                            <p>Đã xác nhận</p>
+                            <h2 id="confirmedAppointments">0</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span class="stat-icon gray">×</span>
+                            <p>Đã từ chối</p>
+                            <h2 id="rejectedAppointments">0</h2>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Lịch hẹn -->
+                <section id="appointments" class="content-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Lịch hẹn được phân công</h2>
+                            <p>Danh sách lịch hẹn của bạn</p>
+                        </div>
+
+                        <button id="refreshAppointments" class="secondary-button">
+                            ↻ Làm mới
+                        </button>
+                    </div>
+
+                    <div id="appointmentMessage" class="message"></div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mã lịch</th>
+                                    <th>Khách hàng</th>
+                                    <th>Dịch vụ</th>
+                                    <th>Thời gian</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="appointmentsTableBody">
+                                <tr>
+                                    <td colspan="6" class="empty-cell">
+                                        Đang tải dữ liệu...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Lịch làm việc -->
+                <section id="schedules" class="content-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Lịch làm việc cá nhân</h2>
+                            <p>Thời gian làm việc được Admin phân công</p>
+                        </div>
+
+                        <button id="refreshSchedules" class="secondary-button">
+                            ↻ Làm mới
+                        </button>
+                    </div>
+
+                    <div id="scheduleMessage" class="message"></div>
+
+                    <div id="schedulesContainer" class="schedule-grid">
+                        <p class="empty-cell">Đang tải lịch làm việc...</p>
+                    </div>
+                </section>
+
+                <footer class="footer">
+                    QueueLess © 2026 - Staff Management
+                </footer>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Thứ tự này rất quan trọng -->
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/staff.js"></script>
+
+</body>
+</html>
