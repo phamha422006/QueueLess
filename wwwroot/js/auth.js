@@ -1,14 +1,10 @@
 
-/* ============================================
-   QUEUELESS - AUTHENTICATION
-   Đăng nhập, phân quyền và đăng xuất
-============================================ */
+// ============================================
+// QUEUELESS - AUTHENTICATION
+// Xử lý đăng nhập, đăng xuất và bảo vệ Dashboard
+// ============================================
 
 document.addEventListener("DOMContentLoaded", function () {
-
-    // ========================================
-    // 1. CÁC HÀM DÙNG CHUNG
-    // ========================================
 
     // Chuyển người dùng đến Dashboard theo vai trò
     function redirectByRole(roles) {
@@ -23,16 +19,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Xóa thông tin đăng nhập
+    // Đăng xuất khỏi tab hiện tại
     function logout() {
-        localStorage.removeItem("queueless_token");
-        localStorage.removeItem("queueless_user");
+        // Chỉ xóa phiên đăng nhập của tab hiện tại
+        sessionStorage.removeItem("queueless_token");
+        sessionStorage.removeItem("queueless_user");
 
         window.location.replace("/login.html");
     }
 
     // ========================================
-    // 2. XỬ LÝ ĐĂNG NHẬP
+    // 1. XỬ LÝ ĐĂNG NHẬP
     // ========================================
 
     const loginForm = document.getElementById("loginForm");
@@ -63,10 +60,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     })
                 });
 
-                // Lưu JWT Token
-                localStorage.setItem("queueless_token", result.token);
+                // Lưu JWT Token riêng cho tab hiện tại
+                sessionStorage.setItem("queueless_token", result.token);
 
-                // Lưu thông tin người dùng
+                // Lưu thông tin người dùng riêng cho tab hiện tại
                 const user = {
                     userId: result.userId,
                     fullName: result.fullName,
@@ -74,7 +71,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     roles: result.roles
                 };
 
-                localStorage.setItem(
+                sessionStorage.setItem(
                     "queueless_user",
                     JSON.stringify(user)
                 );
@@ -83,6 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 redirectByRole(result.roles);
 
             } catch (error) {
+                // Hiển thị lỗi nếu đăng nhập thất bại
                 loginMessage.textContent =
                     error.message || "Đăng nhập không thành công.";
 
@@ -95,16 +93,18 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ========================================
-    // 3. BẢO VỆ DASHBOARD
+    // 2. BẢO VỆ CÁC TRANG DASHBOARD
     // ========================================
 
     const dashboardBody = document.querySelector(".dashboard-body");
 
     if (dashboardBody) {
-        const token = localStorage.getItem("queueless_token");
-        const userData = localStorage.getItem("queueless_user");
 
-        // Chưa đăng nhập thì quay về trang Login
+        // Kiểm tra phiên đăng nhập của tab hiện tại
+        const token = sessionStorage.getItem("queueless_token");
+        const userData = sessionStorage.getItem("queueless_user");
+
+        // Nếu chưa đăng nhập thì quay về Login
         if (!token || !userData) {
             window.location.replace("/login.html");
             return;
@@ -114,7 +114,6 @@ document.addEventListener("DOMContentLoaded", function () {
             const user = JSON.parse(userData);
             const roles = user.roles || [];
 
-            // Xác định role cần có dựa trên đường dẫn
             const path = window.location.pathname.toLowerCase();
 
             let requiredRole = "";
@@ -127,7 +126,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 requiredRole = "Customer";
             }
 
-            // Không có đúng role thì không cho vào Dashboard
+            // Kiểm tra người dùng có đúng vai trò của trang không
             if (!requiredRole || !roles.includes(requiredRole)) {
                 window.location.replace("/login.html");
                 return;
@@ -135,10 +134,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             // Hiển thị tên người dùng
             const adminName = document.getElementById("adminName");
-            const headerAdminName =
-                document.getElementById("headerAdminName");
-            const welcomeAdminName =
-                document.getElementById("welcomeAdminName");
+            const headerAdminName = document.getElementById("headerAdminName");
+            const welcomeAdminName = document.getElementById("welcomeAdminName");
 
             if (adminName) {
                 adminName.textContent = user.fullName;
@@ -152,33 +149,31 @@ document.addEventListener("DOMContentLoaded", function () {
                 welcomeAdminName.textContent = user.fullName;
             }
 
-            // Hiển thị chữ cái đầu trong avatar
+            // Hiển thị chữ cái đầu trong Avatar
             const firstLetter = user.fullName
                 ? user.fullName.trim().charAt(0).toUpperCase()
                 : "U";
 
-            document.querySelectorAll(
-                ".user-avatar, .header-avatar"
-            ).forEach(function (avatar) {
-                avatar.textContent = firstLetter;
-            });
+            document.querySelectorAll(".user-avatar, .header-avatar")
+                .forEach(avatar => {
+                    avatar.textContent = firstLetter;
+                });
 
         } catch (error) {
             console.error("Lỗi thông tin tài khoản:", error);
+
             logout();
             return;
         }
 
-        // ====================================
-        // 4. XỬ LÝ ĐĂNG XUẤT
-        // ====================================
+        // ========================================
+        // 3. XỬ LÝ ĐĂNG XUẤT
+        // ========================================
 
         const logoutButton = document.getElementById("logoutButton");
 
         if (logoutButton) {
-            logoutButton.addEventListener("click", function () {
-                logout();
-            });
+            logoutButton.addEventListener("click", logout);
         }
     }
 });

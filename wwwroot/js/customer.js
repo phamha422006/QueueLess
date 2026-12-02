@@ -182,7 +182,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function loadCustomerInformation() {
         try {
-            const userJson = localStorage.getItem("queueless_user");
+            // Lấy thông tin khách hàng từ phiên đăng nhập của tab hiện tại
+            const userJson = sessionStorage.getItem("queueless_user");
 
             if (!userJson) return;
 
