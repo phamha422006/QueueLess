@@ -33,26 +33,32 @@
 
             <nav class="sidebar-nav">
 
+                <!-- Tổng quan -->
                 <a href="dashboard.html" class="nav-item active">
                     <span class="nav-icon">▦</span>
                     <span>Tổng quan</span>
                 </a>
 
-                <a href="appointments.html" class="nav-item">                    <span class="nav-icon">▣</span>
+                <!-- Quản lý lịch hẹn -->
+                <a href="appointments.html" class="nav-item">
+                    <span class="nav-icon">▣</span>
                     <span>Quản lý lịch hẹn</span>
                 </a>
 
+                <!-- Quản lý dịch vụ -->
                 <a href="services.html" class="nav-item">
                     <span class="nav-icon">◈</span>
                     <span>Quản lý dịch vụ</span>
                 </a>
 
-                <a href="#staff" class="nav-item">
+                <!-- Quản lý nhân viên -->
+                <a href="staff.html" class="nav-item">
                     <span class="nav-icon">♙</span>
                     <span>Quản lý nhân viên</span>
                 </a>
 
-                <a href="#schedules" class="nav-item">
+                <!-- Lịch làm việc -->
+                <a href="schedules.html" class="nav-item">
                     <span class="nav-icon">◷</span>
                     <span>Lịch làm việc</span>
                 </a>
@@ -105,6 +111,7 @@
             <!-- PAGE CONTENT -->
             <section class="dashboard-content">
 
+                <!-- Welcome -->
                 <div class="welcome-section">
                     <div>
                         <h2>Xin chào, <span id="welcomeAdminName">Admin</span>!</h2>
@@ -115,43 +122,41 @@
                 </div>
 
                 <!-- STATISTICS -->
-                
-<div class="stats-grid">
+                <div class="stats-grid">
 
-    <!-- Tổng số lịch hẹn -->
-    <article class="stat-card">
-        <div class="stat-icon appointment-icon">▣</div>
-        <p>Tổng lịch hẹn</p>
-        <h3 class="stat-value" id="totalAppointments">—</h3>
-        <span id="appointmentsDescription">Đang tải dữ liệu...</span>
-    </article>
+                    <!-- Tổng số lịch hẹn -->
+                    <article class="stat-card">
+                        <div class="stat-icon appointment-icon">▣</div>
+                        <p>Tổng lịch hẹn</p>
+                        <h3 class="stat-value" id="totalAppointments">—</h3>
+                        <span id="appointmentsDescription">Đang tải dữ liệu...</span>
+                    </article>
 
-    <!-- Tổng số dịch vụ đang hoạt động -->
-    <article class="stat-card">
-        <div class="stat-icon service-icon">◈</div>
-        <p>Dịch vụ</p>
-        <h3 class="stat-value" id="totalServices">—</h3>
-        <span id="servicesDescription">Đang tải dữ liệu...</span>
-    </article>
+                    <!-- Tổng số dịch vụ đang hoạt động -->
+                    <article class="stat-card">
+                        <div class="stat-icon service-icon">◈</div>
+                        <p>Dịch vụ</p>
+                        <h3 class="stat-value" id="totalServices">—</h3>
+                        <span id="servicesDescription">Đang tải dữ liệu...</span>
+                    </article>
 
-    <!-- Tổng số nhân viên -->
-    <article class="stat-card">
-        <div class="stat-icon staff-icon">♙</div>
-        <p>Nhân viên</p>
-        <h3 class="stat-value" id="totalStaff">—</h3>
-        <span id="staffDescription">Đang tải dữ liệu...</span>
-    </article>
+                    <!-- Tổng số nhân viên -->
+                    <article class="stat-card">
+                        <div class="stat-icon staff-icon">♙</div>
+                        <p>Nhân viên</p>
+                        <h3 class="stat-value" id="totalStaff">—</h3>
+                        <span id="staffDescription">Đang tải dữ liệu...</span>
+                    </article>
 
-    <!-- Số lịch hẹn đang chờ xác nhận -->
-    <article class="stat-card">
-        <div class="stat-icon pending-icon">◷</div>
-        <p>Lịch hẹn chờ xác nhận</p>
-        <h3 class="stat-value" id="pendingAppointments">—</h3>
-        <span id="pendingDescription">Đang tải dữ liệu...</span>
-    </article>
+                    <!-- Số lịch hẹn đang chờ xác nhận -->
+                    <article class="stat-card">
+                        <div class="stat-icon pending-icon">◷</div>
+                        <p>Lịch hẹn chờ xác nhận</p>
+                        <h3 class="stat-value" id="pendingAppointments">—</h3>
+                        <span id="pendingDescription">Đang tải dữ liệu...</span>
+                    </article>
 
-</div>
-
+                </div>
 
                 <!-- MANAGEMENT -->
                 <div class="section-heading management-heading">
@@ -161,6 +166,7 @@
 
                 <div class="management-grid">
 
+                    <!-- Quản lý lịch hẹn -->
                     <a href="appointments.html" class="management-card">
                         <div class="management-icon">▣</div>
                         <div>
@@ -170,6 +176,7 @@
                         <span class="management-arrow">→</span>
                     </a>
 
+                    <!-- Quản lý dịch vụ -->
                     <a href="services.html" class="management-card">
                         <div class="management-icon">◈</div>
                         <div>
@@ -179,7 +186,8 @@
                         <span class="management-arrow">→</span>
                     </a>
 
-                    <a href="#staff" class="management-card" id="staff">
+                    <!-- Quản lý nhân viên -->
+                    <a href="staff.html" class="management-card">
                         <div class="management-icon">♙</div>
                         <div>
                             <h3>Quản lý nhân viên</h3>
@@ -188,7 +196,8 @@
                         <span class="management-arrow">→</span>
                     </a>
 
-                    <a href="#schedules" class="management-card" id="schedules">
+                    <!-- Lịch làm việc -->
+                    <a href="schedules.html" class="management-card">
                         <div class="management-icon">◷</div>
                         <div>
                             <h3>Lịch làm việc</h3>
@@ -210,9 +219,10 @@
 
     </div>
 
+    <!-- JavaScript -->
     <script src="../../js/api.js"></script>
-<script src="../../js/auth.js"></script>
-<script src="../../js/dashboard.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/dashboard.js"></script>
 
 </body>
 </html>
