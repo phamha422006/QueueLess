@@ -37,6 +37,19 @@ document.addEventListener("DOMContentLoaded", function () {
     let appointments = [];
     let availableSlots = [];
 
+    // Lưu thông tin dịch vụ và ngày đã dùng để tìm khung giờ.
+    let slotsCriteria = null;
+
+    // Quản lý trạng thái xử lý.
+    let isCreatingBooking = false;
+    let isLoadingAppointments = false;
+
+    // Ngăn kết quả tìm khung giờ cũ ghi đè kết quả mới.
+    let slotSearchVersion = 0;
+
+    // Theo dõi những lịch đang được gửi yêu cầu hủy.
+    const cancellingAppointmentIds = new Set();
+
     // ========================================
     // 2. HÀM DÙNG CHUNG
     // ========================================
@@ -95,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }).format(date);
     }
 
-    // Lấy ngày giờ Việt Nam từ một thời điểm UTC.
+    // Hiển thị giờ Việt Nam từ thời điểm UTC.
     // Backend yêu cầu StartAt không có Z hoặc offset.
     function toVietnamLocalDateTime(value) {
         const date = new Date(value);
@@ -153,7 +166,24 @@ document.addEventListener("DOMContentLoaded", function () {
             completed: "Đã hoàn thành"
         };
 
-        return statusMap[normalizeStatus(status)] || status;
+        return statusMap[normalizeStatus(status)] || "Không xác định";
+    }
+
+    // Cập nhật trạng thái nút đặt lịch.
+    function updateSubmitButton() {
+        const selectedIndex = Number(slotSelect.value);
+
+        const validSelection =
+            slotSelect.value !== "" &&
+            Number.isInteger(selectedIndex) &&
+            selectedIndex >= 0 &&
+            selectedIndex < availableSlots.length &&
+            slotsCriteria !== null &&
+            slotsCriteria.serviceId === serviceSelect.value &&
+            slotsCriteria.date === bookingDate.value;
+
+        submitBookingButton.disabled =
+            isCreatingBooking || !validSelection;
     }
 
     // Tính số lượng lịch theo trạng thái.
@@ -182,12 +212,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function loadCustomerInformation() {
         try {
-            const userJson = localStorage.getItem("queueless_user");
+            // Lấy thông tin từ phiên đăng nhập của tab hiện tại.
+            const userJson = sessionStorage.getItem("queueless_user");
 
             if (!userJson) return;
 
             const user = JSON.parse(userJson);
-
             const fullName = user.fullName || "Khách hàng";
 
             const initials = fullName
@@ -198,7 +228,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 .join("")
                 .toUpperCase();
 
-            // Các ID này tương thích với auth.js dùng chung.
+            // Giữ nguyên ID để tương thích với HTML hiện tại.
             document.getElementById("adminName").textContent = fullName;
             document.getElementById("headerAdminName").textContent = fullName;
             document.getElementById("welcomeAdminName").textContent = fullName;
@@ -281,6 +311,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderServiceOptions() {
         serviceSelect.innerHTML = `
             <option value="">-- Chọn dịch vụ --</option>
+
             ${services.map(service => `
                 <option value="${Number(service.serviceId)}">
                     ${escapeHtml(service.name)}
@@ -295,14 +326,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // ========================================
 
     function resetAvailableSlots() {
+        // Vô hiệu hóa kết quả tìm kiếm đang chạy.
+        slotSearchVersion++;
+
         availableSlots = [];
+        slotsCriteria = null;
 
         slotSelect.innerHTML = `
             <option value="">-- Hãy tìm khung giờ trước --</option>
         `;
 
         slotSelect.disabled = true;
-        submitBookingButton.disabled = true;
+
+        updateSubmitButton();
     }
 
     async function findAvailableSlots() {
@@ -340,6 +376,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         resetAvailableSlots();
 
+        // Lưu phiên tìm kiếm hiện tại.
+        const currentSearchVersion = slotSearchVersion;
+
         findSlotsButton.disabled = true;
         findSlotsButton.textContent = "Đang tìm...";
 
@@ -352,6 +391,11 @@ document.addEventListener("DOMContentLoaded", function () {
             const result = await apiRequest(
                 `/api/appointments/available-slots?${query.toString()}`
             );
+
+            // Bỏ qua kết quả nếu người dùng đã đổi ngày/dịch vụ.
+            if (currentSearchVersion !== slotSearchVersion) {
+                return;
+            }
 
             if (!Array.isArray(result)) {
                 throw new Error("Dữ liệu khung giờ không hợp lệ.");
@@ -393,7 +437,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 `).join("")}
             `;
 
+            slotsCriteria = {
+                serviceId: serviceId,
+                date: date
+            };
+
             slotSelect.disabled = false;
+            updateSubmitButton();
 
             showMessage(
                 bookingMessage,
@@ -402,13 +452,16 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
         } catch (error) {
-            console.error("Lỗi tìm khung giờ:", error);
+            // Chỉ hiển thị lỗi của phiên tìm kiếm hiện tại.
+            if (currentSearchVersion === slotSearchVersion) {
+                console.error("Lỗi tìm khung giờ:", error);
 
-            showMessage(
-                bookingMessage,
-                error.message || "Không thể tìm khung giờ.",
-                "error"
-            );
+                showMessage(
+                    bookingMessage,
+                    error.message || "Không thể tìm khung giờ.",
+                    "error"
+                );
+            }
 
         } finally {
             findSlotsButton.disabled = false;
@@ -423,10 +476,12 @@ document.addEventListener("DOMContentLoaded", function () {
     async function createAppointment(event) {
         event.preventDefault();
 
+        if (isCreatingBooking) return;
+
         hideMessage(bookingMessage);
 
         const serviceId = Number(serviceSelect.value);
-        const selectedIndex = slotSelect.value;
+        const selectedIndex = Number(slotSelect.value);
 
         if (!serviceId) {
             showMessage(
@@ -446,21 +501,39 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        if (selectedIndex === "" || !availableSlots[selectedIndex]) {
+        // Kiểm tra khung giờ có thuộc lần tìm kiếm hiện tại không.
+        if (
+            slotSelect.value === "" ||
+            !Number.isInteger(selectedIndex) ||
+            !availableSlots[selectedIndex] ||
+            !slotsCriteria ||
+            slotsCriteria.serviceId !== serviceSelect.value ||
+            slotsCriteria.date !== bookingDate.value
+        ) {
             showMessage(
                 bookingMessage,
-                "Vui lòng chọn một khung giờ trống.",
+                "Khung giờ không còn hợp lệ. Vui lòng tìm lại khung giờ.",
                 "error"
             );
+
+            resetAvailableSlots();
             return;
         }
 
         const selectedSlot = availableSlots[selectedIndex];
 
-        // Chuyển UTC nhận từ API thành giờ Việt Nam không có Z.
-        const vietnamStartAt = toVietnamLocalDateTime(
-            selectedSlot.startAt
-        );
+        let vietnamStartAt;
+
+        try {
+            vietnamStartAt = toVietnamLocalDateTime(selectedSlot.startAt);
+        } catch (error) {
+            showMessage(
+                bookingMessage,
+                error.message,
+                "error"
+            );
+            return;
+        }
 
         const requestData = {
             serviceId: serviceId,
@@ -469,7 +542,9 @@ document.addEventListener("DOMContentLoaded", function () {
             notes: bookingNotes.value.trim() || null
         };
 
-        submitBookingButton.disabled = true;
+        isCreatingBooking = true;
+        updateSubmitButton();
+
         submitBookingButton.textContent = "Đang đặt lịch...";
 
         try {
@@ -485,7 +560,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "success"
             );
 
-            // Xóa ghi chú và lựa chọn giờ sau khi đặt thành công.
+            // Xóa ghi chú và khung giờ sau khi đặt thành công.
             bookingNotes.value = "";
             resetAvailableSlots();
 
@@ -507,7 +582,9 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
         } finally {
-            submitBookingButton.disabled = !slotSelect.value;
+            isCreatingBooking = false;
+            updateSubmitButton();
+
             submitBookingButton.textContent = "Xác nhận đặt lịch";
         }
     }
@@ -517,6 +594,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // ========================================
 
     async function loadMyAppointments() {
+        if (isLoadingAppointments) return;
+
+        isLoadingAppointments = true;
+        refreshAppointmentsButton.disabled = true;
+
         appointmentList.innerHTML = `
             <tr>
                 <td colspan="6" class="customer-empty">
@@ -526,18 +608,28 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
 
         try {
-            // API này chỉ trả về lịch của Customer đang đăng nhập.
-            appointments = await apiRequest("/api/appointments/my");
+            // API chỉ trả về lịch của Customer đang đăng nhập.
+            const result = await apiRequest("/api/appointments/my");
 
-            if (!Array.isArray(appointments)) {
+            if (!Array.isArray(result)) {
                 throw new Error("Dữ liệu lịch hẹn không hợp lệ.");
             }
+
+            appointments = result;
+
+            hideMessage(appointmentMessage);
 
             updateStatistics();
             renderAppointments();
 
         } catch (error) {
             console.error("Lỗi tải lịch hẹn:", error);
+
+            // Không giữ số liệu cũ khi không tải được dữ liệu mới.
+            appointments = [];
+
+            updateStatistics();
+            appointmentCount.textContent = "Không thể tải dữ liệu";
 
             appointmentList.innerHTML = `
                 <tr>
@@ -552,6 +644,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 error.message || "Không thể tải lịch hẹn.",
                 "error"
             );
+
+        } finally {
+            isLoadingAppointments = false;
+            refreshAppointmentsButton.disabled = false;
         }
     }
 
@@ -627,9 +723,16 @@ document.addEventListener("DOMContentLoaded", function () {
     // 9. HỦY LỊCH HẸN
     // ========================================
 
-    async function cancelAppointment(appointmentId) {
+    async function cancelAppointment(appointmentId, button) {
+        const id = Number(appointmentId);
+
+        if (!Number.isInteger(id) || id <= 0) return;
+
+        // Ngăn gửi nhiều yêu cầu hủy cùng một lịch.
+        if (cancellingAppointmentIds.has(id)) return;
+
         const appointment = appointments.find(a =>
-            Number(a.appointmentId) === Number(appointmentId)
+            Number(a.appointmentId) === id
         );
 
         if (!appointment) {
@@ -651,14 +754,21 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const confirmed = window.confirm(
-            `Bạn có chắc chắn muốn hủy lịch hẹn #${appointmentId}?`
+            `Bạn có chắc chắn muốn hủy lịch hẹn #${id}?`
         );
 
         if (!confirmed) return;
 
+        cancellingAppointmentIds.add(id);
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Đang hủy...";
+        }
+
         try {
             const result = await apiRequest(
-                `/api/appointments/${appointmentId}/status`,
+                `/api/appointments/${id}/status`,
                 {
                     method: "PATCH",
                     body: JSON.stringify({
@@ -683,6 +793,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 error.message || "Không thể hủy lịch.",
                 "error"
             );
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Hủy lịch";
+            }
+
+        } finally {
+            cancellingAppointmentIds.delete(id);
         }
     }
 
@@ -696,21 +814,20 @@ document.addEventListener("DOMContentLoaded", function () {
     // Đặt lịch.
     bookingForm.addEventListener("submit", createAppointment);
 
-    // Khi đổi dịch vụ hoặc ngày, yêu cầu tìm khung giờ lại.
+    // Khi đổi dịch vụ, phải tìm khung giờ lại.
     serviceSelect.addEventListener("change", function () {
         resetAvailableSlots();
         hideMessage(bookingMessage);
     });
 
+    // Khi đổi ngày, phải tìm khung giờ lại.
     bookingDate.addEventListener("change", function () {
         resetAvailableSlots();
         hideMessage(bookingMessage);
     });
 
-    // Chỉ bật nút đặt lịch khi đã chọn khung giờ.
-    slotSelect.addEventListener("change", function () {
-        submitBookingButton.disabled = !slotSelect.value;
-    });
+    // Chỉ bật nút đặt lịch khi đã chọn khung giờ hợp lệ.
+    slotSelect.addEventListener("change", updateSubmitButton);
 
     // Hủy lịch bằng event delegation.
     appointmentList.addEventListener("click", function (event) {
@@ -722,7 +839,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const appointmentId = button.dataset.appointmentId;
 
-        cancelAppointment(appointmentId);
+        cancelAppointment(appointmentId, button);
     });
 
     // Tải lại lịch hẹn.

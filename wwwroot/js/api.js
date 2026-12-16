@@ -1,4 +1,3 @@
-
 // ============================================
 // QUEUELESS - API CONFIGURATION
 // File dùng chung để giao tiếp với Backend
@@ -7,9 +6,10 @@
 // API chạy cùng địa chỉ với Frontend
 const API_BASE_URL = "";
 
-// Lấy JWT Token đã lưu sau khi đăng nhập
+// Lấy JWT Token của tab hiện tại
+// sessionStorage giúp mỗi tab có phiên đăng nhập riêng
 function getToken() {
-    return localStorage.getItem("queueless_token");
+    return sessionStorage.getItem("queueless_token");
 }
 
 // Hàm gọi API dùng chung
@@ -20,7 +20,7 @@ async function apiRequest(endpoint, options = {}) {
         ...options.headers
     };
 
-    // Nếu đã đăng nhập, tự động gửi JWT Token
+    // Nếu tab hiện tại đã đăng nhập, tự động gửi JWT Token
     const token = getToken();
 
     if (token) {

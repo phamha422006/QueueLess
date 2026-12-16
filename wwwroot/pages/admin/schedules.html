@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lịch làm việc | QueueLess</title>
+
+    <!-- Font chữ dùng chung với Admin Dashboard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS dùng chung và CSS riêng -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="../../css/schedules.css">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <a href="dashboard.html" class="sidebar-brand">
+                <span class="brand-icon">Q</span>
+                <span>QueueLess</span>
+            </a>
+
+            <div class="sidebar-label">MENU</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">▦</span>
+                    <span>Tổng quan</span>
+                </a>
+
+                <a href="appointments.html" class="nav-item">
+                    <span class="nav-icon">▣</span>
+                    <span>Quản lý lịch hẹn</span>
+                </a>
+
+                <a href="services.html" class="nav-item">
+                    <span class="nav-icon">◈</span>
+                    <span>Quản lý dịch vụ</span>
+                </a>
+
+                <a href="staff.html" class="nav-item">
+                    <span class="nav-icon">♙</span>
+                    <span>Quản lý nhân viên</span>
+                </a>
+
+                <a href="schedules.html" class="nav-item active">
+                    <span class="nav-icon">◷</span>
+                    <span>Lịch làm việc</span>
+                </a>
+
+            </nav>
+
+            <!-- THÔNG TIN ADMIN -->
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-user">
+                    <div class="user-avatar">A</div>
+
+                    <div class="user-info">
+                        <strong id="adminName">Administrator</strong>
+                        <span>Quản trị viên</span>
+                    </div>
+                </div>
+
+                <button type="button" id="logoutButton" class="logout-button">
+                    <span>↪</span>
+                    Đăng xuất
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="header-label">ADMINISTRATION</span>
+                    <h1>Lịch làm việc</h1>
+                </div>
+
+                <div class="header-user">
+                    <div class="header-avatar">A</div>
+
+                    <div>
+                        <strong id="headerAdminName">Administrator</strong>
+                        <span>Admin</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- CONTENT -->
+            <section class="dashboard-content schedules-content">
+
+                <!-- GIỚI THIỆU -->
+                <div class="schedules-welcome">
+
+                    <div>
+                        <h2>Quản lý lịch làm việc</h2>
+                        <p>
+                            Thiết lập ngày và khung giờ làm việc
+                            cho từng nhân viên QueueLess.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="addScheduleButton"
+                        class="primary-button">
+
+                        <span>＋</span>
+                        Thêm lịch làm việc
+
+                    </button>
+
+                </div>
+
+                <!-- THÔNG BÁO CHUNG -->
+                <div
+                    id="notification"
+                    class="notification"
+                    role="alert"
+                    aria-live="polite">
+                </div>
+
+                <!-- THỐNG KÊ -->
+                <div class="schedules-summary">
+
+                    <article class="schedule-summary-card">
+
+                        <div class="summary-icon total-icon">◷</div>
+
+                        <div>
+                            <span>Tổng số lịch</span>
+                            <strong id="totalScheduleCount">0</strong>
+                        </div>
+
+                    </article>
+
+                    <article class="schedule-summary-card">
+
+                        <div class="summary-icon active-icon">✓</div>
+
+                        <div>
+                            <span>Lịch đang hoạt động</span>
+                            <strong id="activeScheduleCount">0</strong>
+                        </div>
+
+                    </article>
+
+                    <article class="schedule-summary-card">
+
+                        <div class="summary-icon inactive-icon">−</div>
+
+                        <div>
+                            <span>Lịch đã vô hiệu hóa</span>
+                            <strong id="inactiveScheduleCount">0</strong>
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <!-- DANH SÁCH LỊCH LÀM VIỆC -->
+                <div class="schedules-panel">
+
+                    <div class="schedules-panel-header">
+
+                        <div>
+                            <h3>Danh sách lịch làm việc</h3>
+                            <p>Quản lý khung giờ làm việc của nhân viên.</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="refreshScheduleButton"
+                            class="secondary-button">
+
+                            ↻ Làm mới
+
+                        </button>
+
+                    </div>
+
+                    <!-- BỘ LỌC NHÂN VIÊN -->
+                    <div class="schedule-filter">
+
+                        <label for="staffFilter">
+                            Lọc theo nhân viên
+                        </label>
+
+                        <select id="staffFilter">
+                            <option value="">Tất cả nhân viên</option>
+                        </select>
+
+                    </div>
+
+                    <!-- ĐANG TẢI -->
+                    <div
+                        id="loadingMessage"
+                        class="loading-message">
+
+                        Đang tải danh sách lịch làm việc...
+
+                    </div>
+
+                    <!-- DANH SÁCH TRỐNG -->
+                    <div
+                        id="emptyMessage"
+                        class="empty-message"
+                        hidden>
+
+                        <div class="empty-icon">◷</div>
+
+                        <h3>Chưa có lịch làm việc nào</h3>
+
+                        <p>
+                            Hãy thêm lịch làm việc để bắt đầu quản lý.
+                        </p>
+
+                    </div>
+
+                    <!-- BẢNG LỊCH -->
+                    <div
+                        class="table-wrapper"
+                        id="scheduleTableWrapper"
+                        hidden>
+
+                        <table class="schedule-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nhân viên</th>
+                                    <th>Thứ</th>
+                                    <th>Giờ bắt đầu</th>
+                                    <th>Giờ kết thúc</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="scheduleTableBody">
+                                <!-- JavaScript render dữ liệu tại đây -->
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                © 2026 QueueLess. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- ========================================
+         MODAL THÊM / CHỈNH SỬA LỊCH
+    ========================================= -->
+
+    <div
+        id="scheduleModal"
+        class="modal-overlay"
+        hidden>
+
+        <div class="schedule-modal">
+
+            <!-- MODAL HEADER -->
+            <div class="modal-header">
+
+                <div>
+                    <span class="header-label">SCHEDULE MANAGEMENT</span>
+
+                    <h2 id="modalTitle">
+                        Thêm lịch làm việc
+                    </h2>
+                </div>
+
+                <button
+                    type="button"
+                    id="closeModalButton"
+                    class="close-modal-button"
+                    aria-label="Đóng">
+
+                    ×
+
+                </button>
+
+            </div>
+
+            <!-- THÔNG BÁO TRONG MODAL -->
+            <div
+                id="modalNotification"
+                class="modal-notification"
+                role="alert"
+                aria-live="polite"
+                hidden>
+            </div>
+
+            <!-- SCHEDULE FORM -->
+            <form id="scheduleForm">
+
+                <input type="hidden" id="scheduleId">
+
+                <!-- NHÂN VIÊN -->
+                <div class="form-group">
+
+                    <label for="scheduleStaff">
+                        Nhân viên <span>*</span>
+                    </label>
+
+                    <select id="scheduleStaff" required>
+                        <option value="">-- Chọn nhân viên --</option>
+                    </select>
+
+                    <small>
+                        Chỉ nhân viên đang hoạt động mới có thể được thêm lịch mới.
+                    </small>
+
+                </div>
+
+                <!-- THỨ -->
+                <div class="form-group">
+
+                    <label for="scheduleDay">
+                        Ngày làm việc <span>*</span>
+                    </label>
+
+                    <select id="scheduleDay" required>
+                        <option value="">-- Chọn ngày --</option>
+                        <option value="0">Chủ Nhật</option>
+                        <option value="1">Thứ Hai</option>
+                        <option value="2">Thứ Ba</option>
+                        <option value="3">Thứ Tư</option>
+                        <option value="4">Thứ Năm</option>
+                        <option value="5">Thứ Sáu</option>
+                        <option value="6">Thứ Bảy</option>
+                    </select>
+
+                </div>
+
+                <!-- GIỜ BẮT ĐẦU -->
+                <div class="form-group">
+
+                    <label for="scheduleStartTime">
+                        Giờ bắt đầu <span>*</span>
+                    </label>
+
+                    <input
+                        type="time"
+                        id="scheduleStartTime"
+                        required>
+
+                </div>
+
+                <!-- GIỜ KẾT THÚC -->
+                <div class="form-group">
+
+                    <label for="scheduleEndTime">
+                        Giờ kết thúc <span>*</span>
+                    </label>
+
+                    <input
+                        type="time"
+                        id="scheduleEndTime"
+                        required>
+
+                </div>
+
+                <!-- NÚT THAO TÁC -->
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        id="cancelModalButton"
+                        class="secondary-button">
+
+                        Hủy
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        id="saveScheduleButton"
+                        class="primary-button">
+
+                        Lưu lịch làm việc
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="../../js/api.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/schedules.js"></script>
+
+</body>
+</html>
