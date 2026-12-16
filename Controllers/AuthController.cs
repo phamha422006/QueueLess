@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using QueueLess.Api.DTOs.Auth;
 using QueueLess.Api.Models;
 using QueueLess.Api.Services;
@@ -15,16 +14,22 @@ public class AuthController : ControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole<int>> _roleManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly JwtService _jwtService;
+    private readonly IConfiguration _configuration;
 
     public AuthController(
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole<int>> roleManager,
-        JwtService jwtService)
+        SignInManager<ApplicationUser> signInManager,
+        JwtService jwtService,
+        IConfiguration configuration)
     {
         _userManager = userManager;
         _roleManager = roleManager;
+        _signInManager = signInManager;
         _jwtService = jwtService;
+        _configuration = configuration;
     }
 
     // POST: api/auth/register
@@ -45,6 +50,17 @@ public class AuthController : ControllerBase
             });
         }
 
+        // Đảm bảo vai trò Customer đã tồn tại
+        const string customerRole = "Customer";
+
+        if (!await _roleManager.RoleExistsAsync(customerRole))
+        {
+            return StatusCode(500, new
+            {
+                message = "Vai trò Customer chưa được khởi tạo."
+            });
+        }
+
         // Tạo người dùng mới
         var user = new ApplicationUser
         {
@@ -55,8 +71,10 @@ public class AuthController : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
 
-        // Identity tự động mã hóa mật khẩu trước khi lưu
-        var result = await _userManager.CreateAsync(user, dto.Password);
+        // Identity tự động hash mật khẩu trước khi lưu
+        var result = await _userManager.CreateAsync(
+            user,
+            dto.Password);
 
         if (!result.Succeeded)
         {
@@ -67,33 +85,14 @@ public class AuthController : ControllerBase
             });
         }
 
-        // Đảm bảo vai trò Customer đã tồn tại
-        const string customerRole = "Customer";
-
-        if (!await _roleManager.RoleExistsAsync(customerRole))
-        {
-            var roleResult = await _roleManager.CreateAsync(
-                new IdentityRole<int>(customerRole));
-
-            if (!roleResult.Succeeded)
-            {
-                // Xóa tài khoản vừa tạo nếu không tạo được vai trò
-                await _userManager.DeleteAsync(user);
-
-                return StatusCode(500, new
-                {
-                    message = "Không thể tạo vai trò Customer."
-                });
-            }
-        }
-
-        // Gán vai trò Customer cho người dùng
+        // Gán vai trò Customer
         var addRoleResult = await _userManager.AddToRoleAsync(
             user,
             customerRole);
 
         if (!addRoleResult.Succeeded)
         {
+            // Xóa tài khoản nếu không thể gán vai trò
             await _userManager.DeleteAsync(user);
 
             return StatusCode(500, new
@@ -139,12 +138,30 @@ public class AuthController : ControllerBase
             });
         }
 
-        // Kiểm tra mật khẩu
-        var passwordValid = await _userManager.CheckPasswordAsync(
-            user,
-            dto.Password);
+        // Kiểm tra tài khoản có đang bị khóa không
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return Unauthorized(new
+            {
+                message = "Tài khoản đang bị khóa tạm thời. Vui lòng thử lại sau."
+            });
+        }
 
-        if (!passwordValid)
+        // Kiểm tra mật khẩu và ghi nhận số lần đăng nhập sai
+        var signInResult = await _signInManager.CheckPasswordSignInAsync(
+            user,
+            dto.Password,
+            lockoutOnFailure: true);
+
+        if (signInResult.IsLockedOut)
+        {
+            return Unauthorized(new
+            {
+                message = "Tài khoản đã bị khóa tạm thời do đăng nhập sai nhiều lần."
+            });
+        }
+
+        if (!signInResult.Succeeded)
         {
             return Unauthorized(new
             {
@@ -152,15 +169,14 @@ public class AuthController : ControllerBase
             });
         }
 
-        // Lấy các vai trò của người dùng
+        // Lấy vai trò hiện tại của người dùng
         var roles = await _userManager.GetRolesAsync(user);
 
         // Tạo JWT Token
         var token = _jwtService.GenerateToken(user, roles);
 
         var expiryMinutes = int.Parse(
-            HttpContext.RequestServices
-                .GetRequiredService<IConfiguration>()["Jwt:ExpiryMinutes"]!);
+            _configuration["Jwt:ExpiryMinutes"]!);
 
         return Ok(new
         {
@@ -175,42 +191,42 @@ public class AuthController : ControllerBase
     }
 
     // GET: api/auth/me
-// Lấy thông tin người dùng hiện đang đăng nhập
-[Authorize]
-[HttpGet("me")]
-public async Task<IActionResult> GetCurrentUser()
-{
-    // Lấy User ID từ JWT Token
-    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-    if (string.IsNullOrEmpty(userId))
+    // Lấy thông tin người dùng hiện đang đăng nhập
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> GetCurrentUser()
     {
-        return Unauthorized(new
+        // Lấy User ID từ JWT Token
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
         {
-            message = "Token không hợp lệ."
+            return Unauthorized(new
+            {
+                message = "Token không hợp lệ."
+            });
+        }
+
+        // Tìm tài khoản trong database
+        var user = await _userManager.FindByIdAsync(userId);
+
+        if (user == null || !user.IsActive)
+        {
+            return Unauthorized(new
+            {
+                message = "Tài khoản không tồn tại hoặc đã bị vô hiệu hóa."
+            });
+        }
+
+        // Lấy vai trò hiện tại của tài khoản
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return Ok(new
+        {
+            userId = user.Id,
+            fullName = user.FullName,
+            email = user.Email,
+            roles
         });
     }
-
-    // Tìm tài khoản trong database
-    var user = await _userManager.FindByIdAsync(userId);
-
-    if (user == null || !user.IsActive)
-    {
-        return Unauthorized(new
-        {
-            message = "Tài khoản không tồn tại hoặc đã bị vô hiệu hóa."
-        });
-    }
-
-    // Lấy vai trò hiện tại của tài khoản
-    var roles = await _userManager.GetRolesAsync(user);
-
-    return Ok(new
-    {
-        userId = user.Id,
-        fullName = user.FullName,
-        email = user.Email,
-        roles
-    });
-}
 }

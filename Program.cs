@@ -1,5 +1,6 @@
 using QueueLess.Api.Services;
 using System.Text;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -7,14 +8,13 @@ using Microsoft.IdentityModel.Tokens;
 using QueueLess.Api.Data;
 using QueueLess.Api.Models;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 // Đăng ký OpenAPI và Controllers
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 
-// Đăng ký dịch vụ xử lý múi giờ Việt Nam.
+// Đăng ký dịch vụ xử lý múi giờ Việt Nam
 builder.Services.AddSingleton<VietnamTimeService>();
 
 // Kết nối SQL Server
@@ -34,11 +34,17 @@ builder.Services
         options.Password.RequireUppercase = true;
         options.Password.RequireLowercase = true;
         options.Password.RequireNonAlphanumeric = false;
+
+        // Cấu hình khóa tài khoản khi đăng nhập sai
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddRoles<IdentityRole<int>>()
+    .AddSignInManager()
     .AddEntityFrameworkStores<AppDbContext>();
 
-// Đọc cấu hình JWT từ appsettings.json
+// Đọc cấu hình JWT
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 var secretKey = jwtSettings["Key"]
     ?? throw new InvalidOperationException("JWT Key chưa được cấu hình.");
@@ -71,15 +77,45 @@ builder.Services
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = signingKey,
 
-            // Kiểm tra thời hạn token
             ClockSkew = TimeSpan.Zero
+        };
+
+        // Kiểm tra trạng thái tài khoản sau khi JWT hợp lệ
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                // Lấy User ID từ JWT
+                var userId = context.Principal?
+                    .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                // JWT không có User ID hợp lệ
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    context.Fail("Token không chứa thông tin người dùng hợp lệ.");
+                    return;
+                }
+
+                // Lấy UserManager từ DI Container
+                var userManager = context.HttpContext.RequestServices
+                    .GetRequiredService<UserManager<ApplicationUser>>();
+
+                // Tìm tài khoản trong database
+                var user = await userManager.FindByIdAsync(userId);
+
+                // Từ chối nếu tài khoản không tồn tại hoặc đã bị vô hiệu hóa
+                if (user == null || !user.IsActive)
+                {
+                    context.Fail("Tài khoản không tồn tại hoặc đã bị vô hiệu hóa.");
+                }
+            }
         };
     });
 
 // Đăng ký dịch vụ tạo JWT
 builder.Services.AddScoped<JwtService>();
 
-// Đăng ký Authorization (phân quyền)
+// Đăng ký Authorization
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
@@ -87,7 +123,7 @@ var app = builder.Build();
 // Cho phép truy cập trang mặc định index.html
 app.UseDefaultFiles();
 
-// Cho phép ASP.NET Core phục vụ HTML, CSS, JavaScript và hình ảnh
+// Cho phép phục vụ HTML, CSS, JavaScript và hình ảnh
 app.UseStaticFiles();
 
 // OpenAPI chỉ bật trong môi trường Development
@@ -114,7 +150,6 @@ app.MapGet("/api/health/database", async (AppDbContext db) =>
     });
 });
 
-// Middleware xác thực và phân quyền
 // Authentication phải đứng trước Authorization
 app.UseAuthentication();
 app.UseAuthorization();
@@ -122,7 +157,7 @@ app.UseAuthorization();
 // Đăng ký các Controller
 app.MapControllers();
 
-// Khởi tạo các vai trò và tài khoản Admin
+// Khởi tạo vai trò và tài khoản Admin
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -136,7 +171,7 @@ using (var scope = app.Services.CreateScope())
     var configuration = services.GetRequiredService<
         IConfiguration>();
 
-    // Các vai trò được sử dụng trong QueueLess
+    // Các vai trò của QueueLess
     string[] roles =
     {
         "Admin",
@@ -144,7 +179,7 @@ using (var scope = app.Services.CreateScope())
         "Staff"
     };
 
-    // Tạo các vai trò nếu chưa tồn tại
+    // Tạo vai trò nếu chưa tồn tại
     foreach (var role in roles)
     {
         if (!await roleManager.RoleExistsAsync(role))
@@ -164,10 +199,9 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    // Tên vai trò quản trị
+    // Đọc thông tin Admin từ User Secrets
     const string adminRole = "Admin";
 
-    // Đọc thông tin Admin từ User Secrets
     var adminEmail = configuration["AdminAccount:Email"];
     var adminPassword = configuration["AdminAccount:Password"];
 
@@ -178,10 +212,9 @@ using (var scope = app.Services.CreateScope())
             "Chưa cấu hình AdminAccount trong User Secrets.");
     }
 
-    // Kiểm tra tài khoản Admin đã tồn tại chưa
+    // Kiểm tra tài khoản Admin
     var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
-    // Nếu chưa tồn tại thì tạo tài khoản mới
     if (adminUser == null)
     {
         adminUser = new ApplicationUser
@@ -208,7 +241,7 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    // Gán role Admin nếu tài khoản chưa có
+    // Gán vai trò Admin nếu chưa có
     if (!await userManager.IsInRoleAsync(adminUser, adminRole))
     {
         var addRoleResult = await userManager.AddToRoleAsync(
